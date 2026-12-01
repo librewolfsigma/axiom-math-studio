@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     strategy:
@@ -17,12 +21,13 @@ jobs:
         include:
           - platform: ubuntu-22.04
             args: ''
+            rustTargets: ''
           - platform: windows-latest
             args: ''
+            rustTargets: ''
           - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
-          - platform: macos-13
-            args: '--target x86_64-apple-darwin'
+            args: '--target universal-apple-darwin'
+            rustTargets: 'aarch64-apple-darwin,x86_64-apple-darwin'
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +43,7 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin' || (matrix.platform == 'macos-13' && 'x86_64-apple-darwin' || '') }}
+          targets: ${{ matrix.rustTargets }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
@@ -65,9 +70,8 @@ jobs:
 
             ## Downloads
             - **Windows**: `Axiom_..._x64-setup.exe` (installer) or `Axiom_..._x64_en-US.msi`
-            - **macOS (Apple Silicon)**: `Axiom_..._aarch64.dmg`
-            - **macOS (Intel)**: `Axiom_..._x64.dmg`
-            - **Linux**: `Axiom_..._amd64.AppImage` (chmod +x and run) or `..._amd64.deb`
+            - **macOS (Apple Silicon + Intel)**: `Axiom_..._universal.dmg` (universal binary)
+            - **Linux**: `Axiom_..._amd64.AppImage` (chmod +x and run), `..._amd64.deb` or `..._x86_64.rpm`
 
             macOS builds are unsigned: right-click the app and choose *Open* on first launch.'
           releaseDraft: false
