@@ -1,0 +1,13 @@
+{
+  "name": "axiom-math-studio",
+  "version": "0.1.0",
+  "description": "Axiom - fast, intuitive open-source math studio. A modern GeoGebra alternative.",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "test": "node scripts/test-engine.cjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

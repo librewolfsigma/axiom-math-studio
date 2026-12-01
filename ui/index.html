@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Axiom Math Studio</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header class="topbar">
+    <button id="drawerToggle" class="icon-btn drawer-toggle" title="Expressions">&#9776;</button>
+    <div class="logo"><span class="logo-mark">A</span>xiom</div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="graph2d">2D</button>
+      <button class="tab-btn" data-tab="graph3d">3D</button>
+      <button class="tab-btn" data-tab="solve">Solve</button>
+      <button class="tab-btn" data-tab="reference">Functions</button>
+      <button class="tab-btn" data-tab="classroom">Classroom</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </nav>
+    <div class="topbar-right">
+      <span id="saveStatus" class="save-status"></span>
+      <button id="btnImport" class="btn ghost" title="Import workspace file">Import</button>
+      <button id="btnExport" class="btn ghost" title="Export workspace file">Export</button>
+      <button id="btnExam" class="btn exam" title="Enter exam mode">Exam mode</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <span>Expressions</span>
+        <span class="hint">press Enter for a new line</span>
+      </div>
+      <div id="rowList" class="row-list"></div>
+    </aside>
+
+    <main class="content">
+      <!-- 2D -->
+      <section id="page-graph2d" class="tab-page active">
+        <div class="canvas-wrap">
+          <canvas id="canvas2d"></canvas>
+          <div class="canvas-toolbar">
+            <button id="btnZoomIn" class="tool" title="Zoom in">+</button>
+            <button id="btnZoomOut" class="tool" title="Zoom out">&minus;</button>
+            <button id="btnHome" class="tool" title="Reset view (Ctrl+0)">&#8962;</button>
+            <button id="btnTrace" class="tool" title="Trace values">Trace</button>
+            <button id="btnShot" class="tool" title="Save graph as PNG">PNG</button>
+          </div>
+          <div class="canvas-hint">drag to pan &middot; scroll / pinch to zoom</div>
+        </div>
+      </section>
+
+      <!-- 3D -->
+      <section id="page-graph3d" class="tab-page">
+        <div class="canvas-wrap">
+          <canvas id="canvas3d"></canvas>
+          <div class="canvas-toolbar">
+            <button id="btn3Home" class="tool" title="Reset view">&#8962;</button>
+            <button id="btnShot3" class="tool" title="Save graph as PNG">PNG</button>
+          </div>
+          <div class="canvas-hint">drag to orbit &middot; scroll / pinch to zoom</div>
+          <div class="panel3d">
+            <div class="panel-title">3D settings</div>
+            <label>Projection
+              <select id="setP3">
+                <option value="perspective">Perspective</option>
+                <option value="ortho">Orthographic</option>
+              </select>
+            </label>
+            <label>Grid density <input id="setDensity" type="number" min="8" max="48" step="2"></label>
+            <label>Domain &plusmn;<input id="setDomain3" type="number" min="1" max="50" step="1"></label>
+            <label class="check"><input id="setShading" type="checkbox"> Lighting / shading</label>
+            <label class="check"><input id="setPlanes" type="checkbox"> Show grid planes</label>
+            <label>Auto-rotate <input id="setAutoRotate" type="range" min="0" max="2" step="0.1"></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solve -->
+      <section id="page-solve" class="tab-page">
+        <div class="tool-page">
+          <div class="tool-card">
+            <h2>Step-by-step solver</h2>
+            <p class="muted">Enter an equation in one variable. Works with sliders too, e.g. <code>a&middot;x&sup2; + 2 = 0</code>.</p>
+            <div class="input-row">
+              <input id="solveInput" type="text" placeholder="e.g.  2x + 3 = 7   |   x^2 - 5x + 6 = 0   |   sin(x) = 0.5">
+              <button id="solveGo" class="btn primary">Solve</button>
+            </div>
+            <div class="examples">
+              <span>try:</span>
+              <button class="chip" data-fill="#solveInput|2x + 3 = 7">2x+3=7</button>
+              <button class="chip" data-fill="#solveInput|x^2 - 5x + 6 = 0">quadratic</button>
+              <button class="chip" data-fill="#solveInput|x^3 - 2x = 1">cubic</button>
+              <button class="chip" data-fill="#solveInput|sin(x) = 0.5">transcendental</button>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <h2>2&times;2 linear system</h2>
+            <div class="input-row">
+              <input id="sysInput" type="text" placeholder="e.g.  2x + y = 5, x - y = 1">
+              <button id="sysGo" class="btn primary">Solve system</button>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <h2>Symbolic derivative</h2>
+            <p class="muted">Full rule-by-rule working: sum, product, quotient, chain and power rules.</p>
+            <div class="input-row">
+              <input id="derivInput" type="text" placeholder="e.g.  sin(x) * x^2   or   x^3 / (x + 1)">
+              <button id="derivGo" class="btn primary">Differentiate</button>
+            </div>
+          </div>
+
+          <div class="tool-card">
+            <h2>Definite integral</h2>
+            <div class="input-row">
+              <input id="integInput" type="text" placeholder="e.g.  x^2 from 0 to 1">
+              <button id="integGo" class="btn primary">Integrate</button>
+            </div>
+          </div>
+
+          <div id="solveOut" class="solve-out"></div>
+        </div>
+      </section>
+
+      <!-- Reference -->
+      <section id="page-reference" class="tab-page">
+        <div class="tool-page">
+          <div class="input-row slim">
+            <input id="refSearch" type="text" placeholder="Search functions (min, derivative, cross, gcd, ...)">
+          </div>
+          <div id="refList" class="ref-list"></div>
+        </div>
+      </section>
+
+      <!-- Classroom -->
+      <section id="page-classroom" class="tab-page">
+        <div class="tool-page two-col">
+          <div class="tool-card">
+            <h2>Student worksheet</h2>
+            <p class="muted">Teachers: build a worksheet on the right, export it, and send the file (or paste the JSON) to students. Progress ticks are saved offline.</p>
+            <div id="wsTasks" class="ws-tasks"></div>
+          </div>
+          <div class="tool-card">
+            <h2>Worksheet builder (teacher)</h2>
+            <div class="input-row wrap">
+              <button id="wsNew" class="btn ghost">New template</button>
+              <button id="wsLoad" class="btn primary">Load worksheet</button>
+              <button id="wsExport" class="btn ghost">Copy current to JSON</button>
+            </div>
+            <textarea id="wsJson" rows="12" spellcheck="false" placeholder='{"title": "...", "tasks": [{"prompt": "...", "expression": "x^2"}]}'></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="page-settings" class="tab-page">
+        <div class="tool-page two-col">
+          <div class="tool-card">
+            <h2>General</h2>
+            <label>Theme
+              <select id="setTheme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </label>
+            <label>Angle unit
+              <select id="setAngle">
+                <option value="rad">Radians</option>
+                <option value="deg">Degrees</option>
+              </select>
+            </label>
+            <label class="check"><input id="setGrid" type="checkbox"> Show grid</label>
+            <label class="check"><input id="setMinorGrid" type="checkbox"> Minor grid lines</label>
+            <label class="check"><input id="setAxisLabels" type="checkbox"> Axis tick labels</label>
+            <label class="check"><input id="setAutosave" type="checkbox"> Autosave workspace offline</label>
+          </div>
+          <div class="tool-card">
+            <h2>2D plotting ranges</h2>
+            <label>Polar maximum &theta;<input id="setThetaMax" type="number" step="0.5" min="0.5" max="20"></label>
+            <label>Parametric t min <input id="setTMin" type="number" step="0.5"></label>
+            <label>Parametric t max <input id="setTMax" type="number" step="0.5"></label>
+            <p class="muted">Workspaces autosave to this device continuously, and can be exported as <code>.axm</code> files from the header. In the desktop app they are stored in <code>Documents/Axiom/</code>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- exam banner -->
+  <div id="examBanner" class="exam-banner">
+    <span class="exam-dot"></span> EXAM MODE ACTIVE
+    <span id="examTimer" class="exam-timer">00:00:00</span>
+    <button id="btnExamExit" class="btn exam-exit" title="Hold to exit">Hold to exit</button>
+  </div>
+
+  <!-- exam report -->
+  <div id="examReport" class="modal">
+    <div class="modal-card">
+      <h2>Exam mode ended</h2>
+      <pre id="examReportBody" class="report-body"></pre>
+      <button id="examReportClose" class="btn primary">OK</button>
+    </div>
+  </div>
+
+  <!-- keypad -->
+  <button id="keypadToggle" class="keypad-toggle" title="Math keypad">&Sigma;</button>
+  <div id="keypad" class="keypad"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/functions.js"></script>
+  <script src="js/symbolic.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/graph2d.js"></script>
+  <script src="js/graph3d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
